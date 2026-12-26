@@ -7,11 +7,20 @@ Twiggy Genie is a runnable food-commerce demo with a SQLite-backed commerce API,
 Requires Python 3.10+.
 
 ```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
+Copy-Item .env.example .env
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
 Open [http://127.0.0.1:8000](http://127.0.0.1:8000), create an account, and set a city, diet, allergies, budget, and optional delivery address. Signup logs you in immediately; to test login afterward, use **Log out** and then enter the same email/password. The first server startup imports all 120 restaurants and 3,000 dishes from `data/` into `data/twiggy.sqlite3`.
+
+`.env.example` documents the only runtime setting, `TWIGGY_DB_PATH`; the app loads `.env` if present, while environment variables supplied by the host take precedence. No model/API key is needed.
+
+### Test logins
+
+There is no shared hosted test account. Create an account on the deployed site with an email/password you control, then log out and use those credentials to test login. The automated test suite creates the local-only account `genie@example.test` / `correct-horse`; it is not seeded into the deployed service.
 
 ## Deploy a demo on Render
 
@@ -53,6 +62,25 @@ Run the app in another terminal before the eval script. It exercises the first 2
 
 **Latest local evaluation (25 sample intents, local run):** 25/25 task success (100%), 0 constraint violations, 13.68 average tool calls, 69.7 ms average latency, and $0 estimated model cost. These figures are specific to this local environment and the deterministic agent.
 
+### Feature status
+
+| Area | Status |
+|---|---|
+| Signup/login, profile, per-user carts and orders | Implemented; test-covered |
+| Seeded restaurant/dish catalogue, filters, menu safety, ETA | Implemented; test-covered |
+| MCP Streamable HTTP, bearer auth, eight typed tools | Implemented; test-covered |
+| Genie streaming chat, cart edits, safe preview and explicit order confirmation | Implemented; test-covered |
+| Order lifecycle simulator and cancellation | Implemented; test-covered |
+| Sample-intent evaluator | Implemented; local results above |
+| Durable hosted storage, payments, real restaurant dispatch, voice/group orders | Not implemented |
+| External LLM-based interpretation | Not used; Genie is deterministic |
+
+### AI usage log
+
+- **Development:** Copilot/AI assistance was used to draft and refine application code, tests, and documentation; changes were checked with the test suite and local evaluation.
+- **Runtime:** No external model or AI API is called. Request parsing, selection, and guardrails run in deterministic Python code; estimated model cost is $0.
+- **Known limitation:** This is a challenge/demo implementation, not a production food-ordering service.
+
 ## API outline
 
 - `POST /api/eval/token` — create a test user and return `{ "token": "..." }`.
@@ -76,3 +104,5 @@ Order placement requires a five-minute `confirmation_id` created for the user's 
 - `ARCHITECTURE.md` — data flow and security decisions.
 
 The local database is for evaluation and development. For a public deployment, set `TWIGGY_DB_PATH` to durable storage and place the service behind HTTPS; configure rate limits, backups, and production-grade account recovery before real users.
+
+**Repository history warning:** An earlier public commit included a local SQLite database. It has been removed from the current source tree, but the prior commit remains in Git history until that history is rewritten. Treat any data or tokens that may have been stored there as exposed; do not reuse them.
