@@ -11,9 +11,11 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterator
 
+from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
+load_dotenv(ROOT / ".env")
 DB_PATH = Path(os.environ.get("TWIGGY_DB_PATH", str(DATA / "twiggy.sqlite3")))
 DIETS = {"veg", "jain", "eggetarian", "nonveg"}
 CITY_CENTERS = {
